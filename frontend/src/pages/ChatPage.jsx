@@ -10,6 +10,8 @@ const ChatPage = () => {
   const [rooms, setRooms] = useState([]);
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [loadingRooms, setLoadingRooms] = useState(true);
+  const [showSidebar, setShowSidebar] = useState(true);
+  const isMobile = window.innerWidth <= 768;
 
   useEffect(() => {
     const fetchRooms = async () => {
@@ -25,10 +27,8 @@ const ChatPage = () => {
     fetchRooms();
   }, []);
 
-  // Listen for room updates from socket
   useEffect(() => {
     if (!socket) return;
-
     const onRoomUpdated = ({ roomId, lastMessage }) => {
       setRooms((prev) =>
         prev
@@ -40,7 +40,6 @@ const ChatPage = () => {
           })
       );
     };
-
     socket.on("roomUpdated", onRoomUpdated);
     return () => socket.off("roomUpdated", onRoomUpdated);
   }, [socket]);
@@ -51,6 +50,16 @@ const ChatPage = () => {
       if (exists) return prev;
       return [newRoom, ...prev];
     });
+  };
+
+  const handleSelectRoom = (room) => {
+    setSelectedRoom(room);
+    if (isMobile) setShowSidebar(false);
+  };
+
+  const handleBack = () => {
+    setShowSidebar(true);
+    setSelectedRoom(null);
   };
 
   if (loadingRooms) {
@@ -64,13 +73,21 @@ const ChatPage = () => {
 
   return (
     <div className="chat-page">
-      <Sidebar
-        rooms={rooms}
-        selectedRoom={selectedRoom}
-        onSelectRoom={setSelectedRoom}
-        onRoomsUpdate={handleRoomsUpdate}
-      />
-      <ChatWindow room={selectedRoom} />
+      {/* On mobile show either sidebar OR chat, not both */}
+      {(!isMobile || showSidebar) && (
+        <Sidebar
+          rooms={rooms}
+          selectedRoom={selectedRoom}
+          onSelectRoom={handleSelectRoom}
+          onRoomsUpdate={handleRoomsUpdate}
+        />
+      )}
+      {(!isMobile || !showSidebar) && (
+        <ChatWindow
+          room={selectedRoom}
+          onBack={isMobile ? handleBack : null}
+        />
+      )}
     </div>
   );
 };

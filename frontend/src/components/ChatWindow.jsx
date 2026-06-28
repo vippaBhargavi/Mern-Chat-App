@@ -5,7 +5,7 @@ import useChat from "../hooks/useChat";
 import { format } from "date-fns";
 import "./ChatWindow.css";
 
-const ChatWindow = ({ room }) => {
+const ChatWindow = ({ room, onBack }) => {
   const { user } = useAuth();
   const { isOnline } = useSocket();
   const { messages, loading, hasMore, typingUsers, sendMessage, emitTyping, deleteMessage, loadMore } =
@@ -15,12 +15,10 @@ const ChatWindow = ({ room }) => {
   const messagesEndRef = useRef(null);
   const messagesContainerRef = useRef(null);
 
-  // Scroll to bottom on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Scroll to top to load more
   const handleScroll = () => {
     if (messagesContainerRef.current?.scrollTop === 0 && hasMore) {
       loadMore();
@@ -82,7 +80,7 @@ const ChatWindow = ({ room }) => {
       const timeDiff = prev
         ? new Date(msg.createdAt) - new Date(prev.createdAt)
         : Infinity;
-      const isGrouped = isSameUser && timeDiff < 5 * 60 * 1000; // 5 min window
+      const isGrouped = isSameUser && timeDiff < 5 * 60 * 1000;
       groups.push({ ...msg, isGrouped });
     });
     return groups;
@@ -95,10 +93,37 @@ const ChatWindow = ({ room }) => {
       {/* Header */}
       <div className="chat-header">
         <div className="chat-header-info">
+          {/* Back button - mobile only */}
+          {onBack && (
+            <button
+              onClick={onBack}
+              style={{
+                background: "none",
+                border: "none",
+                color: "#e2e8f0",
+                fontSize: "1.4rem",
+                cursor: "pointer",
+                marginRight: "0.5rem",
+                padding: "4px 8px",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              ←
+            </button>
+          )}
           <div className="chat-avatar-wrap">
-            <img src={getRoomAvatar()} alt={getRoomName()} className="chat-avatar" />
+            <img
+              src={getRoomAvatar()}
+              alt={getRoomName()}
+              className="chat-avatar"
+            />
             {room.type === "private" && otherUser && (
-              <span className={`chat-status-dot ${isOnline(otherUser._id) ? "online" : "offline"}`} />
+              <span
+                className={`chat-status-dot ${
+                  isOnline(otherUser._id) ? "online" : "offline"
+                }`}
+              />
             )}
           </div>
           <div>
@@ -147,7 +172,9 @@ const ChatWindow = ({ room }) => {
           return (
             <div
               key={msg._id}
-              className={`message-row ${isOwn ? "own" : "other"} ${msg.isGrouped ? "grouped" : ""}`}
+              className={`message-row ${isOwn ? "own" : "other"} ${
+                msg.isGrouped ? "grouped" : ""
+              }`}
               onMouseEnter={() => setHoveredMsg(msg._id)}
               onMouseLeave={() => setHoveredMsg(null)}
             >
@@ -158,13 +185,17 @@ const ChatWindow = ({ room }) => {
                   className="msg-avatar"
                 />
               )}
-              {!isOwn && msg.isGrouped && <div className="msg-avatar-placeholder" />}
+              {!isOwn && msg.isGrouped && (
+                <div className="msg-avatar-placeholder" />
+              )}
 
               <div className="message-content-wrap">
                 {!msg.isGrouped && (
                   <div className={`msg-meta ${isOwn ? "own" : ""}`}>
                     {!isOwn && (
-                      <span className="msg-sender">{msg.sender?.username}</span>
+                      <span className="msg-sender">
+                        {msg.sender?.username}
+                      </span>
                     )}
                     <span className="msg-time">
                       {format(new Date(msg.createdAt), "h:mm a")}
@@ -188,14 +219,16 @@ const ChatWindow = ({ room }) => {
           );
         })}
 
-        {/* Typing indicator */}
         {typingUsers.length > 0 && (
           <div className="typing-indicator">
             <div className="typing-dots">
-              <span /><span /><span />
+              <span />
+              <span />
+              <span />
             </div>
             <span className="typing-text">
-              {typingUsers.join(", ")} {typingUsers.length === 1 ? "is" : "are"} typing...
+              {typingUsers.join(", ")}{" "}
+              {typingUsers.length === 1 ? "is" : "are"} typing...
             </span>
           </div>
         )}

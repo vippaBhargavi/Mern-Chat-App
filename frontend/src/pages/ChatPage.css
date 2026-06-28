@@ -29,13 +29,19 @@
 
 /* Responsive: on mobile show one panel at a time */
 @media (max-width: 768px) {
-  .chat-page { position: relative; }
-  
+  .chat-page {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+  }
+
   .sidebar {
-    position: absolute;
-    z-index: 10;
-    left: 0;
-    top: 0;
-    bottom: 0;
+    width: 100vw !important;
+    height: 100vh;
+  }
+
+  .chat-window {
+    width: 100vw !important;
+    height: 100vh;
   }
 }
